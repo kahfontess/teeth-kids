@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app.dart';
 import '../domain.dart';
@@ -39,12 +39,15 @@ class _RequestPageState extends State<RequestPage> {
     final photo = await Navigator.of(context).push<PhotoDraft>(
       MaterialPageRoute(builder: (_) => const TakePictureScreen()),
     );
-    if (mounted && photo != null && _photos.length < 3)
+    if (mounted && photo != null && _photos.length < 3) {
       setState(() => _photos.add(photo));
+    }
   }
 
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
+    if (!_form.currentState!.validate()) {
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -59,7 +62,9 @@ class _RequestPageState extends State<RequestPage> {
           photos: _photos,
         ),
       );
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) =>
@@ -67,9 +72,13 @@ class _RequestPageState extends State<RequestPage> {
         ),
       );
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      if (mounted) {
+        setState(() => _error = error.toString());
+      }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -157,11 +166,10 @@ class _RequestPageState extends State<RequestPage> {
                                       width: 120,
                                       height: 100,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) =>
-                                          const SizedBox(
-                                            height: 100,
-                                            child: Icon(Icons.broken_image),
-                                          ),
+                                      errorBuilder: (_, _, _) => const SizedBox(
+                                        height: 100,
+                                        child: Icon(Icons.broken_image),
+                                      ),
                                     ),
                                     TextButton(
                                       onPressed: _busy

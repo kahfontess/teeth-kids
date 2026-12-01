@@ -16,8 +16,9 @@ String? validatePhone(String? value) {
 class PhotoDraft {
   final Uint8List bytes;
   PhotoDraft(Uint8List value) : bytes = Uint8List.fromList(value) {
-    if (bytes.isEmpty || bytes.length > 1024 * 1024)
+    if (bytes.isEmpty || bytes.length > 1024 * 1024) {
       throw const FormatException('A imagem deve ter até 1 MB.');
+    }
     final png =
         bytes.length >= 8 &&
         List.generate(8, (i) => bytes[i]).join(',') ==
@@ -29,8 +30,9 @@ class PhotoDraft {
         bytes[2] == 255 &&
         bytes[bytes.length - 2] == 255 &&
         bytes.last == 217;
-    if (!png && !jpeg)
+    if (!png && !jpeg) {
       throw const FormatException('Use uma imagem JPEG ou PNG.');
+    }
   }
   Map<String, Object> toJson() => {'base64': base64Encode(bytes)};
 }
@@ -45,13 +47,17 @@ class RequestDraft {
     required this.phone,
     List<PhotoDraft> photos = const [],
   }) : photos = List.unmodifiable(photos) {
-    if (!RegExp(r'^[A-Za-z0-9_-]{16,64}$').hasMatch(submissionId))
+    if (!RegExp(r'^[A-Za-z0-9_-]{16,64}$').hasMatch(submissionId)) {
       throw const FormatException('Identificador de envio inválido.');
+    }
     final error =
         validateName(name) ?? validateAddress(address) ?? validatePhone(phone);
-    if (error != null) throw FormatException(error);
-    if (photos.length > 3)
+    if (error != null) {
+      throw FormatException(error);
+    }
+    if (photos.length > 3) {
       throw const FormatException('Use até três imagens de teste.');
+    }
   }
   Map<String, Object> toJson() => {
     'submissionId': submissionId,
@@ -92,10 +98,12 @@ class FeedbackDraft {
     if (dentistRating < 1 ||
         dentistRating > 5 ||
         appRating < 1 ||
-        appRating > 5)
+        appRating > 5) {
       throw const FormatException('Selecione as duas notas, de 1 a 5.');
-    if (dentistComment.length > 1000 || appComment.length > 1000)
+    }
+    if (dentistComment.length > 1000 || appComment.length > 1000) {
       throw const FormatException('Use comentários de até 1000 caracteres.');
+    }
   }
   Map<String, Object> toJson() => {
     'dentistRating': dentistRating,

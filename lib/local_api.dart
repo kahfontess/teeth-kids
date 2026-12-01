@@ -32,10 +32,11 @@ class LocalDentalApi implements DentalService {
         !['localhost', '127.0.0.1', '10.0.2.2', '::1'].contains(uri.host) ||
         uri.hasQuery ||
         uri.hasFragment ||
-        (uri.path.isNotEmpty && uri.path != '/'))
+        (uri.path.isNotEmpty && uri.path != '/')) {
       throw const DentalApiError(
         'Configure o endereço da API local de testes.',
       );
+    }
     return uri;
   }
 
@@ -53,15 +54,17 @@ class LocalDentalApi implements DentalService {
           .send(request)
           .then(http.Response.fromStream)
           .timeout(const Duration(seconds: 20));
-      if (response.body.length > 1024 * 1024)
+      if (response.body.length > 1024 * 1024) {
         throw const DentalApiError('Resposta inválida da API local.');
+      }
       final data = jsonDecode(response.body) as Map<String, dynamic>;
-      if (response.statusCode >= 400)
+      if (response.statusCode >= 400) {
         throw DentalApiError(
           data['error'] is String
               ? data['error'] as String
               : 'Não foi possível concluir.',
         );
+      }
       return data;
     } on DentalApiError {
       rethrow;
@@ -79,8 +82,9 @@ class LocalDentalApi implements DentalService {
   @override
   Future<void> signIn() async {
     final data = await _request('POST', '/api/sessions', {});
-    if (data['environment'] != 'local-test' || data['token'] is! String)
+    if (data['environment'] != 'local-test' || data['token'] is! String) {
       throw const DentalApiError('A API deve ser a versão local de testes.');
+    }
     _token = data['token'] as String;
   }
 

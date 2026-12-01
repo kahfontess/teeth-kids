@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'domain.dart';
 
@@ -28,16 +28,21 @@ class _TakePictureScreenState extends State<TakePictureScreen>
   Future<void> _initialize() async {
     final generation = ++_generation, old = _controller;
     _controller = null;
-    if (mounted)
+    if (mounted) {
       setState(() {
         _error = null;
         _preview = null;
       });
+    }
     await old?.dispose();
     try {
       final cameras = await availableCameras();
-      if (cameras.isEmpty) throw StateError('No camera');
-      if (!mounted || generation != _generation) return;
+      if (cameras.isEmpty) {
+        throw StateError('No camera');
+      }
+      if (!mounted || generation != _generation) {
+        return;
+      }
       final controller = CameraController(
         cameras.first,
         ResolutionPreset.low,
@@ -45,18 +50,23 @@ class _TakePictureScreenState extends State<TakePictureScreen>
       );
       _controller = controller;
       await controller.initialize();
-      if (mounted && generation == _generation) setState(() {});
+      if (mounted && generation == _generation) {
+        setState(() {});
+      }
     } catch (_) {
-      if (mounted && generation == _generation)
+      if (mounted && generation == _generation) {
         setState(
           () => _error = 'Câmera indisponível ou acesso não autorizado. Você pode voltar e continuar sem uma imagem.',
         );
+      }
     }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (_preview != null) return;
+    if (_preview != null) {
+      return;
+    }
     if (state == AppLifecycleState.inactive) {
       _generation++;
       final controller = _controller;
@@ -69,26 +79,36 @@ class _TakePictureScreenState extends State<TakePictureScreen>
 
   Future<void> _capture() async {
     final controller = _controller;
-    if (_capturing || controller == null || !controller.value.isInitialized)
+    if (_capturing || controller == null || !controller.value.isInitialized) {
       return;
+    }
     setState(() => _capturing = true);
     try {
       final file = await controller.takePicture();
       final photo = PhotoDraft(await file.readAsBytes());
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       _controller = null;
       _generation++;
       await controller.dispose();
-      if (mounted) setState(() => _preview = photo);
+      if (mounted) {
+        setState(() => _preview = photo);
+      }
     } on FormatException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) {
+        setState(() => _error = error.message);
+      }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(
           () => _error = 'Não foi possível capturar a imagem. Tente novamente ou continue sem uma imagem.',
         );
+      }
     } finally {
-      if (mounted) setState(() => _capturing = false);
+      if (mounted) {
+        setState(() => _capturing = false);
+      }
     }
   }
 
@@ -121,7 +141,7 @@ class _TakePictureScreenState extends State<TakePictureScreen>
                   child: photo != null
                       ? Image.memory(
                           photo.bytes,
-                          errorBuilder: (_, __, ___) => const Text(
+                          errorBuilder: (_, _, _) => const Text(
                             'Não foi possível exibir esta imagem. Tente outra.',
                           ),
                         )

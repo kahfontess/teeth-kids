@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'domain.dart';
 import 'screens/request_page.dart';
@@ -55,20 +55,25 @@ class _EntranceState extends State<Entrance> {
     });
     try {
       await widget.service.signIn();
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => RequestPage(service: widget.service),
         ),
       );
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(
           () => _error =
               'Não foi possível iniciar. Abra a API local e tente novamente.',
         );
+      }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 

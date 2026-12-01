@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app.dart';
 import '../domain.dart';
@@ -44,7 +44,9 @@ class _FeedbackPageState extends State<FeedbackPage> {
       } catch (_) {
         /* The saved feedback is independent from session cleanup. */
       }
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       Navigator.of(context).popUntil((route) => route.isFirst);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -52,9 +54,13 @@ class _FeedbackPageState extends State<FeedbackPage> {
         ),
       );
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      if (mounted) {
+        setState(() => _error = error.toString());
+      }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 

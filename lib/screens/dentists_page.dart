@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app.dart';
 import '../domain.dart';
@@ -28,7 +28,9 @@ class _DentistsPageState extends State<DentistsPage> {
     });
     try {
       await widget.service.selectDentist(widget.request.id, dentist.id);
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => ReferencePage(
@@ -39,9 +41,13 @@ class _DentistsPageState extends State<DentistsPage> {
         ),
       );
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      if (mounted) {
+        setState(() => _error = error.toString());
+      }
     } finally {
-      if (mounted) setState(() => _selecting = null);
+      if (mounted) {
+        setState(() => _selecting = null);
+      }
     }
   }
 
@@ -55,9 +61,10 @@ class _DentistsPageState extends State<DentistsPage> {
           child: FutureBuilder<List<Dentist>>(
             future: _future,
             builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done)
+              if (snapshot.connectionState != ConnectionState.done) {
                 return const Center(child: CircularProgressIndicator());
-              if (snapshot.hasError)
+              }
+              if (snapshot.hasError) {
                 return Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
@@ -78,6 +85,7 @@ class _DentistsPageState extends State<DentistsPage> {
                     ),
                   ),
                 );
+              }
               final dentists = snapshot.data ?? const <Dentist>[];
               return ListView(
                 padding: const EdgeInsets.all(24),
