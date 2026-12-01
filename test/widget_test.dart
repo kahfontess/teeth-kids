@@ -79,6 +79,8 @@ void main() {
     expect(find.text('Pessoa de teste'), findsOneWidget);
     service.failSubmit = false;
     service.submission = Completer<RequestReceipt>();
+    await tester.ensureVisible(find.text('Registrar solicitação local'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Registrar solicitação local'));
     await tester.pump();
     expect(find.text('Solicitação registrada'), findsNothing);
