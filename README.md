@@ -70,7 +70,9 @@ flutter build web
 
 Os **sete testes de API passaram localmente em 01/12/2026**, com requisições HTTP reais e SQLite: autenticação/expiração, limites e formatos, reenvios simultâneos, isolamento entre sessões e imagens, transições de avaliação, persistência após reiniciar e rejeição de origens/hosts indevidos.
 
-Os testes Flutter cobrem validações, contrato HTTP, espera pela confirmação, bloqueio de cliques duplicados, preservação do formulário após falha e exigência das duas avaliações. **A execução Flutter e a compilação ainda precisam ser confirmadas**: o SDK local conseguiu formatar o código, mas a resolução das dependências não terminou. O workflow mantém essas verificações como requisito; escrever um teste não equivale a ele ter passado. A câmera em hardware e a interface visual em Android também permanecem pendentes.
+Os **oito testes Flutter**, a análise estática e a compilação web passaram no [workflow 46636277813](https://github.com/kahfontess/teeth-kids/actions/runs/46636277813), em 01/12/2026. Eles cobrem validações, contrato HTTP, espera pela confirmação, bloqueio de cliques duplicados, preservação do formulário após falha e exigência das duas avaliações. O arquivo de dependências pubspec.lock foi recuperado desse mesmo build.
+
+No Windows, o SDK conseguiu formatar o código, mas a resolução das dependências não terminou; a validação Flutter foi feita no Linux pelo GitHub Actions. A compilação Android debug está em verificação separada. A câmera em hardware e a interface visual em Android permanecem pendentes.
 
 ## Mudanças em relação ao protótipo
 
