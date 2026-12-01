@@ -68,7 +68,7 @@ flutter test
 flutter build web
 ```
 
-Os **sete testes de API passaram localmente em 01/12/2026**, com requisições HTTP reais e SQLite: autenticação/expiração, limites e formatos, reenvios simultâneos, isolamento entre sessões e imagens, transições de avaliação, persistência após reiniciar e rejeição de origens/hosts indevidos.
+Os **oito testes de API e entrega da interface passaram localmente em 01/12/2026**, com requisições HTTP reais e SQLite: autenticação/expiração, limites e formatos, reenvios simultâneos, isolamento entre sessões e imagens, transições de avaliação, persistência após reiniciar e rejeição de origens/hosts indevidos.
 
 Os **oito testes Flutter**, a análise estática e a compilação web passaram no [workflow 46636277813](https://github.com/kahfontess/teeth-kids/actions/runs/46636277813), em 01/12/2026. Eles cobrem validações, contrato HTTP, espera pela confirmação, bloqueio de cliques duplicados, preservação do formulário após falha e exigência das duas avaliações. O arquivo de dependências pubspec.lock foi recuperado desse mesmo build.
 
@@ -84,3 +84,24 @@ Uma integração real futura requer configuração de infraestrutura, autentica�
 
 
 No VS Code, as tarefas de API e testes usam `node scripts/run.mjs server` e `node scripts/run.mjs test`. O iniciador seleciona Node 24 instalado ou o runtime local do Codex quando disponível. Em outra máquina, instale Node 24 ou informe `NODE24_PATH`; caminhos pessoais não são gravados no repositório.
+
+
+## Abrir a interface compilada localmente
+
+Nesta cópia entregue, uma compilação Flutter web aprovada no GitHub Actions foi instalada em `.local/web`, fora do Git e separada do banco. Execute na raiz:
+
+```sh
+node scripts/run.mjs server
+```
+
+Abra **http://127.0.0.1:18091/**.
+
+A mesma porta entrega a interface Flutter real e a API local. Foram conferidos por HTTP o HTML, o inicializador Flutter, o JavaScript compilado e a saúde da API. O teste de arquivos também verifica que caminhos privados e arquivos fora da pasta pública não são entregues. Essa verificação HTTP não substitui a conferência visual num navegador.
+
+Ao clonar o código em outro computador, a compilação ignorada pelo Git não estará presente. Gere-a com o Flutter instalado:
+
+```sh
+flutter build web --output .local/web
+```
+
+Depois inicie o servidor na raiz. Também é possível baixar o artefato web de uma execução aprovada do workflow e colocar seu conteúdo em `.local/web`. Artefatos do GitHub expiram; o código e as instruções de compilação permanecem no repositório.

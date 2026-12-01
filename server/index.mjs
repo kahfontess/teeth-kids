@@ -1,3 +1,4 @@
+import { serveLocalInterface } from './static.mjs';
 import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -5,7 +6,7 @@ import { openService, InputError, dentists } from './service.mjs';
 
 const loopbacks = new Set(['localhost','127.0.0.1','[::1]','10.0.2.2']);
 const allowedOrigin = value => { try { const url = new URL(value); return url.protocol === 'http:' && loopbacks.has(url.hostname); } catch { return false; } };
-export function createApplication({ database = ':memory:', now, sessionLimit = 30 } = {}) {
+export function createApplication({ database = ':memory:', now, sessionLimit = 30, staticDirectory }  = {}) {
   const service = openService(database, now);
   const windows = new Map();
   const server = http.createServer(async (req, res) => {
@@ -21,6 +22,7 @@ export function createApplication({ database = ':memory:', now, sessionLimit = 3
       return res.end();
     }
     const url = new URL(req.url, 'http://localhost');
+    if (serveLocalInterface(req,res,staticDirectory,url)) return;
     const read = async () => {
       if (!req.headers['content-type']?.startsWith('application/json')) throw new InputError('Use JSON.',415);
       let size=0; const chunks=[];
@@ -61,7 +63,7 @@ export function createApplication({ database = ':memory:', now, sessionLimit = 3
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const root=fileURLToPath(new URL('../',import.meta.url));
-  const app=createApplication({database:process.env.TEETH_DATABASE || path.join(root,'.local/teeth-kids.sqlite')});
+  const app=createApplication({database:process.env.TEETH_DATABASE || path.join(root,'.local/teeth-kids.sqlite'),staticDirectory:path.join(root,'.local/web')});
   app.server.listen(Number(process.env.PORT||18091),'127.0.0.1',()=>console.log(`Teeth Kids · API local de testes · http://127.0.0.1:${app.server.address().port}`));
   process.on('SIGINT',async()=>{await app.close();process.exit(0);});
   process.on('SIGTERM',async()=>{await app.close();process.exit(0);});
