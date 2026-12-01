@@ -1,0 +1,81 @@
+# Teeth Kids — revisão local
+
+Protótipo acadêmico de aplicativo para registrar uma solicitação, anexar imagens opcionais, consultar referências e avaliar o fluxo. Esta revisão mantém **Flutter/Dart** na interface e acrescenta uma **API local em Node.js 24 com SQLite** para testar o percurso sem acessar o Firebase compartilhado do trabalho original.
+
+**Situação:** código em revisão, execução local. Não há demonstração online. O aplicativo não agenda consultas, não contata dentistas e não presta orientação ou atendimento odontológico. Use dados e imagens fictícios.
+
+## Origem e autoria
+
+O ponto de partida é [matheuspaiva3/teeth_kids_flutter](https://github.com/matheuspaiva3/teeth_kids_flutter), commit `86476d5ff4b8e36974a548a51fb59ce3d9b4789b`. O README original descreve a aplicação da parte do socorrista. O histórico disponível identifica os colaboradores **matheuspaiva3** e **Pimegonho**. A revisão e a documentação são mantidas por **Carlos Fontes**; isso não transforma a autoria do projeto acadêmico original em trabalho individual.
+
+O original foi preservado separadamente. `docs/original-client/` contém os arquivos Dart anteriores mais relevantes para comparar o fluxo. Não foi encontrada uma licença no material consultado; não se atribui aqui uma licença permissiva aos arquivos de terceiros.
+
+## O que esta versão faz
+
+1. Inicia uma sessão anônima local de teste.
+2. Valida nome, endereço fictício e telefone de teste.
+3. Captura, revisa e remove até três imagens opcionais JPEG/PNG de até 1 MB cada. O fluxo continua sem câmera.
+4. Envia a solicitação e suas imagens na mesma transação SQLite, aguardando a confirmação antes de avançar.
+5. Exibe o protocolo e duas referências explicitamente fictícias. A seleção é registrada somente no banco local.
+6. Salva duas notas de 1 a 5 e comentários opcionais, encerrando a sessão ao concluir.
+
+O mesmo identificador de envio com o mesmo conteúdo retorna o registro existente. Conteúdo diferente com o identificador já utilizado gera conflito, evitando sobrescrever um envio anterior. As avaliações também são idempotentes. Falhas de rede permanecem visíveis e não produzem uma tela de sucesso prematura.
+
+## Tecnologias e organização
+
+| Parte | Implementação |
+| --- | --- |
+| Interface | Flutter 3.50 / Dart 3.14, Material 3 |
+| Câmera | `camera` 0.12.2; permissão solicitada ao abrir a captura |
+| HTTP | `http` 1.6.0, sessão em memória e limite de tempo |
+| API | Node.js 24, módulos HTTP/crypto nativos, sem dependências npm |
+| Persistência | `node:sqlite`, transações, parâmetros SQL e chaves estrangeiras |
+| Verificação | Node test runner, Flutter Test e análise estática no GitHub Actions |
+
+`lib/domain.dart` reúne os dados e validações; `lib/local_api.dart` implementa o contrato HTTP; `lib/screens/` contém as etapas; `server/` mantém o banco, a API e os testes de integração. A interface depende de `DentalService`, permitindo testar erros e respostas pendentes sem uma conta externa.
+
+## Rodar no VS Code
+
+Requisitos: **Node.js 24** e **Flutter 3.50.0**, com Dart 3.14. Android exige SDK 36, Java 17 e emulador Android API 24 ou superior. Abra esta pasta no VS Code com as extensões Flutter/Dart.
+
+No primeiro terminal:
+
+```sh
+node server/index.mjs
+```
+
+No segundo terminal:
+
+```sh
+flutter pub get
+flutter run -d chrome
+```
+
+A API escuta somente em `127.0.0.1:18091`. O banco é criado em `.local/teeth-kids.sqlite`, fora do Git. O cliente web usa `http://127.0.0.1:18091`; o emulador Android usa `http://10.0.2.2:18091`, o endereço do computador anfitrião visto pelo emulador.
+
+```sh
+flutter run -d <id-do-emulador>
+```
+
+Uma porta diferente pode ser configurada com `PORT` no servidor e `--dart-define=TEETH_API_URL=http://127.0.0.1:PORTA` no cliente. Somente endereços de loopback são aceitos. Celulares físicos e acesso pela rede não estão habilitados nesta revisão. A configuração Android permite HTTP local apenas na variante debug. Os projetos Apple/desktop históricos ainda precisam de validação própria.
+
+## Testes e verificação
+
+```sh
+node --test server/service.test.mjs
+flutter analyze
+flutter test
+flutter build web
+```
+
+Os **sete testes de API passaram localmente em 01/12/2026**, com requisições HTTP reais e SQLite: autenticação/expiração, limites e formatos, reenvios simultâneos, isolamento entre sessões e imagens, transições de avaliação, persistência após reiniciar e rejeição de origens/hosts indevidos.
+
+Os testes Flutter cobrem validações, contrato HTTP, espera pela confirmação, bloqueio de cliques duplicados, preservação do formulário após falha e exigência das duas avaliações. **A execução Flutter e a compilação ainda precisam ser confirmadas**: o SDK local conseguiu formatar o código, mas a resolução das dependências não terminou. O workflow mantém essas verificações como requisito; escrever um teste não equivale a ele ter passado. A câmera em hardware e a interface visual em Android também permanecem pendentes.
+
+## Mudanças em relação ao protótipo
+
+O original dependia de Firebase Auth/Firestore/Storage e mapas. Foram encontrados envios sem `await`, navegação anterior ao término das imagens e estados de erro ausentes. Esta revisão substitui a infraestrutura compartilhada pelo serviço local, implementa estados de carregamento/erro, verifica disponibilidade da câmera e descarta seus recursos ao sair.
+
+Configurações antigas de Firebase, chaves de mapas, bancos, imagens de teste e credenciais não fazem parte do repositório. A página de referência informa que mapas estão inativos; não simula geolocalização real. Sessões expiram em oito horas, os tokens são guardados como hash no servidor e os registros só são consultáveis pela sessão proprietária. Isso é uma base de testes local, não uma arquitetura clínica pronta para produção.
+
+Uma integração real futura requer configuração de infraestrutura, autenticação apropriada, regras de acesso, política de retenção, validação de uploads e revisão do tratamento de informações sensíveis. Nenhuma dessas integrações foi publicada nesta etapa.

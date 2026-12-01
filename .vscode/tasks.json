@@ -1,0 +1,24 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "API local · Node 24",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "server/index.mjs"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Testar API",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "--test",
+        "server/service.test.mjs"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}
