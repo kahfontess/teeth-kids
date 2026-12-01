@@ -6,7 +6,8 @@
       "type": "process",
       "command": "node",
       "args": [
-        "server/index.mjs"
+        "scripts/run.mjs",
+        "server"
       ],
       "problemMatcher": []
     },
@@ -15,8 +16,8 @@
       "type": "process",
       "command": "node",
       "args": [
-        "--test",
-        "server/service.test.mjs"
+        "scripts/run.mjs",
+        "test"
       ],
       "problemMatcher": []
     }

@@ -81,3 +81,6 @@ O original dependia de Firebase Auth/Firestore/Storage e mapas. Foram encontrado
 Configurações antigas de Firebase, chaves de mapas, bancos, imagens de teste e credenciais não fazem parte do repositório. A página de referência informa que mapas estão inativos; não simula geolocalização real. Sessões expiram em oito horas, os tokens são guardados como hash no servidor e os registros só são consultáveis pela sessão proprietária. Isso é uma base de testes local, não uma arquitetura clínica pronta para produção.
 
 Uma integração real futura requer configuração de infraestrutura, autenticação apropriada, regras de acesso, política de retenção, validação de uploads e revisão do tratamento de informações sensíveis. Nenhuma dessas integrações foi publicada nesta etapa.
+
+
+No VS Code, as tarefas de API e testes usam `node scripts/run.mjs server` e `node scripts/run.mjs test`. O iniciador seleciona Node 24 instalado ou o runtime local do Codex quando disponível. Em outra máquina, instale Node 24 ou informe `NODE24_PATH`; caminhos pessoais não são gravados no repositório.
